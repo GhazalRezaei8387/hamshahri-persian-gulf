@@ -4,3 +4,7 @@ __pycache__/
 .env
 .idea/
 .vscode/
+
+# Temporary inspection files
+inspect_article.py
+reports/*.html
