@@ -17,11 +17,9 @@ def scrape_article(url):
     if not article:
         raise ValueError(f"Article not found: {url}")
 
-    # عنوان
     title_tag = article.select_one(".item-title h1") or article.find("h1")
     title = title_tag.get_text(" ", strip=True) if title_tag else None
 
-    # متن خبر: لید + متن اصلی
     content_parts = []
 
     intro = article.select_one("p.introtext")
@@ -35,21 +33,18 @@ def scrape_article(url):
             if text:
                 content_parts.append(text)
 
-    # حذف پاراگراف‌های تکراری
     content = "\n".join(dict.fromkeys(content_parts)) or None
 
-    # برچسب‌ها
     tags = []
     tag_section = article.select_one("section.tags")
 
     if tag_section:
-        tags = [
+        tags = list(dict.fromkeys(
             tag.get_text(" ", strip=True)
             for tag in tag_section.select('a[href*="/tag/"]')
             if tag.get_text(" ", strip=True)
-        ]
+        ))
 
-    # تاریخ انتشار
     date_tag = article.select_one(".item-date > span")
     published_at = date_tag.get_text(" ", strip=True) if date_tag else None
 

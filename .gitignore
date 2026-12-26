@@ -8,3 +8,7 @@ __pycache__/
 # Temporary inspection files
 inspect_article.py
 reports/*.html
+
+# Generated datasets
+data/processed/*
+!data/processed/.gitkeep
