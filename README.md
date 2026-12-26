@@ -1,4 +1,3 @@
-
 # Hamshahri Persian Gulf News Dataset
 
 ## 1. Project Overview
@@ -8,7 +7,7 @@ This project collects news articles from the Persian Gulf section of Hamshahri O
 The project consists of two main parts:
 
 1. Web crawling and news extraction.
-2. Information Retrieval exercises and document retrieval.
+2. Implementation of Information Retrieval exercises and document retrieval methods.
 
 ## 2. Data Source
 
@@ -19,17 +18,19 @@ The project consists of two main parts:
 
 ## 3. Dataset Information
 
-A total of **451 unique news articles** were collected from the available archive.
+A total of **451 unique news articles** were collected from the Persian Gulf archive.
 
-Each document contains:
+Each document contains the following fields:
 
 | Field | Description |
 |---|---|
 | `title` | News article title |
-| `content` | News article text |
+| `content` | Full news article text |
 | `tags` | Article tags |
 | `published_at` | Publication date and time |
 | `url` | Original article URL |
+
+The collected articles are exported in JSON and Excel formats.
 
 ## 4. Project Structure
 
@@ -39,7 +40,6 @@ hamshahri-persian-gulf/
 │   └── processed/
 │       ├── hamshahri_persian_gulf.json
 │       └── hamshahri_persian_gulf.xlsx
-├── reports/
 ├── src/
 │   ├── analysis/
 │   │   ├── common.py
@@ -56,7 +56,8 @@ hamshahri-persian-gulf/
 │   │   ├── cosine_similarity.py
 │   │   ├── fast_retrieval.py
 │   │   ├── thresholded_retrieval.py
-│   │   └── evaluation.py
+│   │   ├── evaluation.py
+│   │   └── __init__.py
 │   ├── crawler.py
 │   ├── scraper.py
 │   ├── exporter.py
@@ -67,6 +68,8 @@ hamshahri-persian-gulf/
 └── .gitignore
 ```
 
+The dataset files are generated when the crawler is executed and are excluded from Git tracking.
+
 ## 5. Technologies Used
 
 - Python
@@ -76,6 +79,7 @@ hamshahri-persian-gulf/
 - Pandas
 - OpenPyXL
 - NumPy
+- NLTK (Porter Stemmer and WordNet Lemmatizer)
 
 ## 6. Installation
 
@@ -93,26 +97,32 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+Install the required dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+Download the WordNet corpus required by NLTK:
+
+```bash
+python -m nltk.downloader wordnet
+```
+
 ## 7. Data Collection
 
-Run the main crawler:
+Run the main program:
 
 ```bash
 python main.py
 ```
 
-The program:
+The program performs the following steps:
 
 1. Crawls the Persian Gulf news archive.
 2. Collects unique article URLs.
 3. Extracts article titles, content, tags, publication dates, and URLs.
-4. Exports the collected data into JSON and Excel files.
+4. Exports the collected articles into JSON and Excel files.
 
 Generated files are saved in:
 
@@ -120,11 +130,16 @@ Generated files are saved in:
 data/processed/
 ```
 
+Output files:
+
+- `hamshahri_persian_gulf.json`
+- `hamshahri_persian_gulf.xlsx`
+
 ## 8. Information Retrieval Exercises
 
-The extracted Persian news dataset is used to implement the following Information Retrieval exercises.
+The extracted news dataset is used to implement the following exercises.
 
-### Assignment 1: Basic IR Concepts
+### Assignment 1: Basic Information Retrieval Concepts
 
 | Exercise | Description |
 |---|---|
@@ -140,11 +155,11 @@ The extracted Persian news dataset is used to implement the following Informatio
 
 The following components implement a document retrieval system:
 
-- Persian text preprocessing
+- Text preprocessing
 - Inverted Index construction
 - TF-IDF weighting
 - Cosine Similarity retrieval
-- Fast Retrieval using candidate documents
+- Fast Retrieval using an inverted index
 - Thresholded Retrieval
 - Evaluation metrics
 
@@ -152,46 +167,61 @@ The following components implement a document retrieval system:
 
 The preprocessing pipeline includes:
 
-- Normalization of Persian characters
+- Persian character normalization
 - Tokenization
 - Stopword removal
 
-A lightweight rule-based approach is used for Persian stemming and lemmatization.
+Persian and English text processing are supported.
+
+For stemming and lemmatization:
+
+- Persian words are processed using a rule-based approach.
+- English words are processed using NLTK's Porter Stemmer and WordNet Lemmatizer.
 
 ## 10. Retrieval Methods
 
 ### Inverted Index
 
-Builds a mapping between terms and the documents containing them, together with term frequencies.
+Builds an index that maps each term to the documents containing it and stores the term frequency in each document.
 
 ### TF-IDF
 
-Calculates term weights using:
+Calculates term weights using Term Frequency (TF) and Inverse Document Frequency (IDF).
 
-- TF: logarithmic term frequency
-- IDF: inverse document frequency
+The implemented formulas are:
+
+- TF: Raw term frequency.
+- IDF: Natural logarithm of the total number of documents divided by the document frequency.
+
+\[
+IDF(t)=\log\left(\frac{N}{df(t)}\right)
+\]
 
 ### Cosine Similarity
 
-Ranks documents according to their similarity to a search query.
+Calculates document relevance scores based on query terms and TF-IDF weights, then ranks the retrieved documents.
 
 ### Fast Retrieval
 
-Uses the inverted index to identify candidate documents before calculating similarity scores.
+Uses the inverted index to identify candidate documents and calculates their scores using query-term postings. The implementation uses `heapq.nlargest` to retrieve the top-ranked documents efficiently.
 
 ### Thresholded Retrieval
 
-Returns documents whose cosine similarity scores meet a specified threshold.
+Filters query terms based on their IDF values using a threshold parameter (tau).
+
+Only terms whose IDF values meet the specified threshold are considered for retrieval and scoring.
 
 ## 11. Evaluation
 
-The project implements the following evaluation functions:
+The project implements the following evaluation metrics:
 
 - Precision@K
 - Average Precision (AP)
 - Mean Average Precision (MAP)
 
-Valid numerical evaluation requires relevance judgments for each query. Since a ground-truth relevance dataset is not available for the collected Hamshahri articles, no numerical Precision@K or MAP results are reported.
+Numerical evaluation requires relevance judgments that identify which documents are relevant to each query.
+
+Since a ground-truth relevance dataset is not available for the collected Hamshahri articles, no numerical Precision@K or MAP results are reported.
 
 ## 12. Data Validation
 
@@ -209,7 +239,7 @@ The extracted dataset was validated with the following results:
 
 ## 13. Output Files
 
-The crawler generates:
+The crawler generates the following files:
 
 - `hamshahri_persian_gulf.json`
 - `hamshahri_persian_gulf.xlsx`
@@ -225,8 +255,16 @@ Generated datasets are excluded from Git tracking.
 - News crawling and extraction
 - Dataset validation
 - JSON and Excel export
-- Basic Information Retrieval exercises
-- Inverted Index and TF-IDF implementation
+- Persian and English text preprocessing
+- Term-Document Incidence Matrix
+- Boolean Retrieval
+- Stemming and Lemmatization
+- Positional Index and NEAR Search
+- Edit Distance
+- Spelling Correction
+- Inverted Index
+- TF-IDF weighting
 - Cosine Similarity retrieval
-- Fast and Thresholded Retrieval
+- Fast Retrieval
+- Thresholded Retrieval
 - Evaluation metric functions

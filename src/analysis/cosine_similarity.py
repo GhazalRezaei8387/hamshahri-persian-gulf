@@ -1,72 +1,79 @@
 import math
+from collections import Counter
 
 from src.analysis.common import load_documents
 from src.analysis.preprocessing import preprocess
 from src.analysis.inverted_index import build_inverted_index
-from src.analysis.tfidf import calculate_tfidf
+from src.analysis.tfidf import (
+    calculate_idf,
+    calculate_tfidf,
+    calculate_document_lengths
+)
 
 
-def cosine_similarity(vector1, vector2):
-    common_terms = set(vector1) & set(vector2)
+def cosine_similarity(
+    query,
+    inverted_index,
+    idf,
+    tfidf_scores,
+    document_lengths
+):
+    query_terms = Counter(preprocess(query))
 
-    dot_product = sum(
-        vector1[word] * vector2[word]
-        for word in common_terms
-    )
-
-    norm1 = math.sqrt(sum(value ** 2 for value in vector1.values()))
-    norm2 = math.sqrt(sum(value ** 2 for value in vector2.values()))
-
-    if norm1 == 0 or norm2 == 0:
-        return 0.0
-
-    return dot_product / (norm1 * norm2)
-
-
-def search(query, documents, tfidf_scores, inverted_index):
-    query_tokens = preprocess(query)
-
-    query_frequency = {}
-
-    for word in query_tokens:
-        query_frequency[word] = query_frequency.get(word, 0) + 1
-
-    total_documents = len(documents)
-    query_vector = {}
-
-    for word, frequency in query_frequency.items():
-        if word in inverted_index:
-            tf = 1 + math.log(frequency)
-            idf = math.log(total_documents / len(inverted_index[word]))
-            query_vector[word] = tf * idf
-
-    results = []
+    scores = {}
 
     for doc_id, document_vector in tfidf_scores.items():
-        score = cosine_similarity(query_vector, document_vector)
+        score = 0.0
+
+        for term, frequency in query_terms.items():
+            if term in document_vector and term in idf:
+                query_weight = frequency * idf[term]
+                document_weight = document_vector[term]
+
+                score += query_weight * document_weight
+
+        if document_lengths[doc_id] > 0:
+            score /= document_lengths[doc_id]
 
         if score > 0:
-            results.append((doc_id, score))
+            scores[doc_id] = score
 
-    return sorted(results, key=lambda item: item[1], reverse=True)
+    return sorted(
+        scores.items(),
+        key=lambda item: item[1],
+        reverse=True
+    )
 
 
 if __name__ == "__main__":
     documents = load_documents()
+
     inverted_index = build_inverted_index(documents)
+
+    total_documents = len(documents)
+
+    idf = calculate_idf(
+        inverted_index,
+        total_documents
+    )
 
     tfidf_scores = calculate_tfidf(
         inverted_index,
-        len(documents)
+        total_documents
+    )
+
+    document_lengths = calculate_document_lengths(
+        tfidf_scores
     )
 
     query = "کشتی های خلیج فارس"
 
-    results = search(
+    results = cosine_similarity(
         query,
-        documents,
+        inverted_index,
+        idf,
         tfidf_scores,
-        inverted_index
+        document_lengths
     )
 
     print("=" * 50)

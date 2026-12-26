@@ -1,75 +1,100 @@
+
+import heapq
+from collections import Counter
+
 from src.analysis.common import load_documents
 from src.analysis.preprocessing import preprocess
 from src.analysis.inverted_index import build_inverted_index
-from src.analysis.tfidf import calculate_tfidf
-from src.analysis.cosine_similarity import cosine_similarity
+from src.analysis.tfidf import (
+    calculate_idf,
+    calculate_tfidf,
+    calculate_document_lengths
+)
 
 
-def fast_search(query, documents, inverted_index, tfidf_scores):
-    query_tokens = preprocess(query)
+def fast_cosine_score(
+    query,
+    inverted_index,
+    idf,
+    tfidf_scores,
+    document_lengths,
+    k=10
+):
+    scores = {
+        doc_id: 0.0
+        for doc_id in document_lengths
+    }
 
-    candidate_docs = set()
+    query_terms = Counter(preprocess(query))
 
-    for word in query_tokens:
-        if word in inverted_index:
-            candidate_docs.update(inverted_index[word].keys())
+    for term, frequency in query_terms.items():
 
-    query_frequency = {}
+        if term not in inverted_index:
+            continue
 
-    for word in query_tokens:
-        query_frequency[word] = query_frequency.get(word, 0) + 1
+        query_weight = frequency * idf[term]
+        postings = inverted_index[term]
 
-    import math
+        for doc_id in postings:
+            document_weight = tfidf_scores[doc_id][term]
 
-    query_vector = {}
-
-    for word, frequency in query_frequency.items():
-        if word in inverted_index:
-            tf = 1 + math.log(frequency)
-            idf = math.log(
-                len(documents) / len(inverted_index[word])
+            scores[doc_id] += (
+                query_weight * document_weight
             )
-            query_vector[word] = tf * idf
 
-    results = []
+    for doc_id in scores:
 
-    for doc_id in candidate_docs:
-        score = cosine_similarity(
-            query_vector,
-            tfidf_scores[doc_id]
-        )
-        results.append((doc_id, score))
+        if document_lengths[doc_id] > 0:
+            scores[doc_id] /= document_lengths[doc_id]
 
-    return sorted(results, key=lambda item: item[1], reverse=True)
+    top_k = heapq.nlargest(
+        k,
+        scores.items(),
+        key=lambda item: item[1]
+    )
+
+    return top_k
 
 
 if __name__ == "__main__":
     documents = load_documents()
     inverted_index = build_inverted_index(documents)
 
+    total_documents = len(documents)
+
+    idf = calculate_idf(
+        inverted_index,
+        total_documents
+    )
+
     tfidf_scores = calculate_tfidf(
         inverted_index,
-        len(documents)
+        total_documents
+    )
+
+    document_lengths = calculate_document_lengths(
+        tfidf_scores
     )
 
     query = "کشتی های خلیج فارس"
 
-    results = fast_search(
+    results = fast_cosine_score(
         query,
-        documents,
         inverted_index,
-        tfidf_scores
+        idf,
+        tfidf_scores,
+        document_lengths,
+        k=10
     )
 
     print("=" * 50)
-    print("FAST RETRIEVAL")
+    print("FAST COSINE SCORE")
     print("=" * 50)
 
     print(f"Query: {query}")
     print(f"Total documents: {len(documents)}")
-    print(f"Candidate documents: {len(results)}")
 
     print("\nTop 10 results:")
 
-    for doc_id, score in results[:10]:
+    for doc_id, score in results:
         print(f"{doc_id}: {score:.4f}")

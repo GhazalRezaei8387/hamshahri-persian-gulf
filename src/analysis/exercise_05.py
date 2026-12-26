@@ -1,14 +1,18 @@
 from src.analysis.common import load_documents
-from src.analysis.preprocessing import preprocess
+from src.analysis.preprocessing import tokenize, PERSIAN_STOPWORDS
 
 
 def build_positional_index(documents):
     positional_index = {}
 
     for doc_id, text in documents.items():
-        tokens = preprocess(text)
+        tokens = tokenize(text)
 
         for position, word in enumerate(tokens):
+
+            if word in PERSIAN_STOPWORDS:
+                continue
+
             if word not in positional_index:
                 positional_index[word] = {}
 

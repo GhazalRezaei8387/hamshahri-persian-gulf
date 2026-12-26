@@ -38,6 +38,19 @@ if __name__ == "__main__":
 
     for word in test_words:
         suggestions = spelling_correction(word, vocabulary)
-
         print(f"\nInput word: {word}")
         print("Suggestions:", suggestions[:5])
+
+    # English example from the original exercise
+    english_vocabulary = {"grant", "grunt", "grand"}
+
+    word = "grnt"
+    suggestions = spelling_correction(
+        word,
+        english_vocabulary,
+        max_distance=2
+    )
+
+    print("\nEnglish spelling correction")
+    print(f"Input word: {word}")
+    print("Suggestions:", suggestions)
