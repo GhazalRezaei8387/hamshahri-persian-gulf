@@ -1,22 +1,27 @@
+
 # Hamshahri Persian Gulf News Dataset
 
-## Project Overview
+## 1. Project Overview
 
-A Python-based web scraping and crawling project developed to collect news articles from the Persian Gulf section of Hamshahri Online.
+This project collects news articles from the Persian Gulf section of Hamshahri Online and applies Information Retrieval (IR) techniques to the extracted dataset.
 
-The project automatically crawls the news archive, extracts article information, and exports the collected data into JSON and Excel formats.
+The project consists of two main parts:
 
-## Data Source
+1. Web crawling and news extraction.
+2. Information Retrieval exercises and document retrieval.
+
+## 2. Data Source
 
 - **Website:** [Hamshahri Online](https://www.hamshahrionline.ir/)
 - **Category:** World → Persian Gulf
 - **Category URL:** https://www.hamshahrionline.ir/service/world/persiangulf
+- **Archive URL:** https://www.hamshahrionline.ir/archive?tp=57
 
-## Dataset Information
+## 3. Dataset Information
 
-A total of **451 unique news articles** were successfully collected from the available archive.
+A total of **451 unique news articles** were collected from the available archive.
 
-The dataset contains the following fields:
+Each document contains:
 
 | Field | Description |
 |---|---|
@@ -26,39 +31,53 @@ The dataset contains the following fields:
 | `published_at` | Publication date and time |
 | `url` | Original article URL |
 
-## Project Structure
+## 4. Project Structure
 
 ```text
 hamshahri-persian-gulf/
-│
 ├── data/
 │   └── processed/
 │       ├── hamshahri_persian_gulf.json
 │       └── hamshahri_persian_gulf.xlsx
-│
 ├── reports/
-│
 ├── src/
-│   ├── __init__.py
+│   ├── analysis/
+│   │   ├── common.py
+│   │   ├── preprocessing.py
+│   │   ├── exercise_01.py
+│   │   ├── exercise_02.py
+│   │   ├── exercise_03.py
+│   │   ├── exercise_04.py
+│   │   ├── exercise_05.py
+│   │   ├── exercise_06.py
+│   │   ├── exercise_07.py
+│   │   ├── inverted_index.py
+│   │   ├── tfidf.py
+│   │   ├── cosine_similarity.py
+│   │   ├── fast_retrieval.py
+│   │   ├── thresholded_retrieval.py
+│   │   └── evaluation.py
 │   ├── crawler.py
 │   ├── scraper.py
-│   └── exporter.py
-│
+│   ├── exporter.py
+│   └── __init__.py
 ├── main.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-## Technologies Used
+## 5. Technologies Used
 
 - Python
 - Requests
 - BeautifulSoup4
+- lxml
 - Pandas
 - OpenPyXL
+- NumPy
 
-## Installation
+## 6. Installation
 
 Clone the repository:
 
@@ -80,35 +99,103 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-## Usage
+## 7. Data Collection
 
-Run the main script:
+Run the main crawler:
 
 ```bash
 python main.py
 ```
 
-The program will:
+The program:
 
-1. Crawl the Persian Gulf news archive.
-2. Collect unique news article URLs.
-3. Extract article titles, content, tags, publication dates, and URLs.
-4. Export the collected data into JSON and Excel files.
+1. Crawls the Persian Gulf news archive.
+2. Collects unique article URLs.
+3. Extracts article titles, content, tags, publication dates, and URLs.
+4. Exports the collected data into JSON and Excel files.
 
-## Output Files
-
-The generated datasets are saved in:
+Generated files are saved in:
 
 ```text
 data/processed/
 ```
 
-- `hamshahri_persian_gulf.json`
-- `hamshahri_persian_gulf.xlsx`
+## 8. Information Retrieval Exercises
 
-## Data Validation
+The extracted Persian news dataset is used to implement the following Information Retrieval exercises.
 
-The collected dataset was validated with the following results:
+### Assignment 1: Basic IR Concepts
+
+| Exercise | Description |
+|---|---|
+| 1 | Term-Document Incidence Matrix |
+| 2 | Boolean Retrieval (AND, OR, NOT) |
+| 3 | Tokenization and Stopword Removal |
+| 4 | Stemming and Lemmatization |
+| 5 | Positional Index and NEAR Search |
+| 6 | Edit Distance using Dynamic Programming |
+| 7 | Spelling Correction |
+
+### Assignment 2: Information Retrieval System
+
+The following components implement a document retrieval system:
+
+- Persian text preprocessing
+- Inverted Index construction
+- TF-IDF weighting
+- Cosine Similarity retrieval
+- Fast Retrieval using candidate documents
+- Thresholded Retrieval
+- Evaluation metrics
+
+## 9. Text Preprocessing
+
+The preprocessing pipeline includes:
+
+- Normalization of Persian characters
+- Tokenization
+- Stopword removal
+
+A lightweight rule-based approach is used for Persian stemming and lemmatization.
+
+## 10. Retrieval Methods
+
+### Inverted Index
+
+Builds a mapping between terms and the documents containing them, together with term frequencies.
+
+### TF-IDF
+
+Calculates term weights using:
+
+- TF: logarithmic term frequency
+- IDF: inverse document frequency
+
+### Cosine Similarity
+
+Ranks documents according to their similarity to a search query.
+
+### Fast Retrieval
+
+Uses the inverted index to identify candidate documents before calculating similarity scores.
+
+### Thresholded Retrieval
+
+Returns documents whose cosine similarity scores meet a specified threshold.
+
+## 11. Evaluation
+
+The project implements the following evaluation functions:
+
+- Precision@K
+- Average Precision (AP)
+- Mean Average Precision (MAP)
+
+Valid numerical evaluation requires relevance judgments for each query. Since a ground-truth relevance dataset is not available for the collected Hamshahri articles, no numerical Precision@K or MAP results are reported.
+
+## 12. Data Validation
+
+The extracted dataset was validated with the following results:
 
 | Validation | Result |
 |---|---:|
@@ -120,6 +207,26 @@ The collected dataset was validated with the following results:
 | Missing URLs | 0 |
 | Duplicate URLs | 0 |
 
-## Project Status
+## 13. Output Files
 
-**Completed:** News crawling, article scraping, data extraction, and JSON/Excel export.
+The crawler generates:
+
+- `hamshahri_persian_gulf.json`
+- `hamshahri_persian_gulf.xlsx`
+
+Both files are saved in `data/processed/`.
+
+Generated datasets are excluded from Git tracking.
+
+## 14. Project Status
+
+**Completed:**
+
+- News crawling and extraction
+- Dataset validation
+- JSON and Excel export
+- Basic Information Retrieval exercises
+- Inverted Index and TF-IDF implementation
+- Cosine Similarity retrieval
+- Fast and Thresholded Retrieval
+- Evaluation metric functions
